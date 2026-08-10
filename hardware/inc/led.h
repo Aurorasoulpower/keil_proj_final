@@ -19,6 +19,13 @@ extern "C" {
 #define LED3_PIN      GPIO_PIN_5
 #define LED4_PIN      GPIO_PIN_6
 
+/* LED 掩码：对应 command_packet.cmd 的低 4 位，可按位或组合
+ * 例如 led_mask = LED_MASK_LED1 | LED_MASK_LED2 选中 LED1 和 LED2 */
+#define LED_MASK_LED1  0x01U   /* bit0 */
+#define LED_MASK_LED2  0x02U   /* bit1 */
+#define LED_MASK_LED3  0x04U   /* bit2 */
+#define LED_MASK_LED4  0x08U   /* bit3 */
+
 /*
  * LED 引脚掩码：每颗 LED 对应一个位，可按位或组合
  * 例如 led_on(LED1_PIN | LED3_PIN) 同时点亮 LED1 和 LED3
