@@ -25,6 +25,7 @@
 #include "led.h"
 #include "buzzer.h"
 #include "command_pack_queue.h"
+#include "flow_led.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -103,6 +104,9 @@ int main(void)
   command_packet test_pkt;
   command_pack_create(&test_pkt, 10U, LED_MASK_LED3 | LED_MASK_LED4);
   packet_queue_push(&cmd_queue, &test_pkt);
+
+  flow_led_init();
+  flow_led_set_state(1);  /* 演示：外部主动设定状态 */
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -112,16 +116,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    /* 出队 -> 解包 -> LED 执行 */
-    command_packet recv_pkt;
-    uint8_t blink_count, led_mask;
-    if (packet_queue_pop(&cmd_queue, &recv_pkt))
-    {
-        if (command_pack_unpack(&recv_pkt, &blink_count, &led_mask))
-        {
-            command_led_execute(blink_count, led_mask);
-        }
-    }
+    flow_led_run();
     /* USER CODE END 3 */
   }
   /* USER CODE END 3 */
