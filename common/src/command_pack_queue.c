@@ -96,7 +96,19 @@ void command_pack_create(command_packet *pkt, uint8_t blink_count, uint8_t led_m
 /* TODO: 用位运算校验包头和校验和，解出闪烁次数与 LED 掩码 */
 bool command_pack_unpack(const command_packet *pkt, uint8_t *blink_count, uint8_t *led_mask)
 {
-    /* 在此实现 */
+    uint16_t header_word = (uint16_t)(pkt->header[0]<<8|pkt->header[1]);
+
+    if (header_word == HEADER_WORD)
+    {
+        uint8_t checksum = PACKET_CHECKSUM(pkt->header[0], pkt->header[1], pkt->cmd);
+        if(checksum == pkt->checksum)
+        {
+            *blink_count = pkt->cmd >> CMD_BLINK_SHIFT;
+            *led_mask = pkt->cmd & CMD_LED_MASK;
+            return true;
+        }
+    }
+    return false;
 }
 
 /* ================================================================
