@@ -16,31 +16,48 @@
 /* TODO: 初始化队列，将 head/tail/count 归零 */
 void packet_queue_init(packet_queue *q)
 {
-    /* 在此实现 */
+    q->head = 0U;
+    q->tail = 0U;
+    q->count = 0U;
+
 }
 
 /* TODO: 入队，成功返回 true，队列满返回 false */
 bool packet_queue_push(packet_queue *q, const command_packet *pkt)
 {
-    /* 在此实现 */
+    if (!packet_queue_is_full(q))
+    {
+        q->buf[q->tail] = *pkt;
+        q->tail = (q->tail + 1U) % PACKET_QUEUE_SIZE;
+        q->count ++;
+        return true;
+    }
+    return false;
 }
 
 /* TODO: 出队，将数据写入 *pkt，成功返回 true，队列空返回 false */
 bool packet_queue_pop(packet_queue *q, command_packet *pkt)
 {
-    /* 在此实现 */
+    if(!packet_queue_is_empty(q))
+    {
+        *pkt = q->buf[q->head];
+        q->head = (q->head + 1U) % PACKET_QUEUE_SIZE;
+        q->count --;
+        return true;
+    }
+    return false;
 }
 
 /* TODO: 判空 */
 bool packet_queue_is_empty(const packet_queue *q)
 {
-    /* 在此实现 */
+    return q->count == 0;
 }
 
 /* TODO: 判满 */
 bool packet_queue_is_full(const packet_queue *q)
 {
-    /* 在此实现 */
+    return q->count == PACKET_QUEUE_SIZE;
 }
 
 /* ================================================================
@@ -51,7 +68,7 @@ bool packet_queue_is_full(const packet_queue *q)
  *
  * 例如 command_pack_create(&pkt, 3U, LED_MASK_LED1)：
  *   pkt.header   = {0x0A, 0x5A}
- *   pkt.cmd      = 0x31
+ *   pkt.cmd      = 0x31 -> (0011 0001)
  *   pkt.checksum = (0x0A + 0x5A + 0x31) 的低 8 位
  *
  * 要求：使用位运算完成，不得逐字节赋值成员。
@@ -60,7 +77,10 @@ bool packet_queue_is_full(const packet_queue *q)
 /* TODO: 用位运算完成封包，并填入校验和 */
 void command_pack_create(command_packet *pkt, uint8_t blink_count, uint8_t led_mask)
 {
-    /* 在此实现 */
+    pkt->header[0] = HEADER_HIGH_BYTE;
+    pkt->header[1] = HEADER_LOW_BYTE;
+    pkt->cmd = (blink_count << CMD_BLINK_SHIFT | (led_mask & CMD_LED_MASK));
+    pkt->checksum = PACKET_CHECKSUM(pkt->header[0], pkt->header[1],pkt->cmd);
 }
 
 /* ================================================================
